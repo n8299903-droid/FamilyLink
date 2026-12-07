@@ -3,25 +3,30 @@ package com.familylink.app
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Bundle
+import android.content.Intent
+import android.view.View
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.content.Intent
-import android.net.Uri
-import android.view.View
 import android.widget.FrameLayout
 import android.widget.ProgressBar
+import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var progress: ProgressBar
+    private lateinit var assetLoader: WebViewAssetLoader
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(16, 11, 29)
         window.navigationBarColor = android.graphics.Color.rgb(13, 9, 21)
+
+        assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
 
         val root = FrameLayout(this)
         webView = WebView(this)
@@ -44,10 +49,12 @@ class MainActivity : Activity() {
             }
         }
         webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?) =
+                request?.url?.let { assetLoader.shouldInterceptRequest(it) }
+
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val uri = request?.url ?: return false
-                if (uri.scheme == "https" && uri.host != null &&
-                    uri.host != "appassets.androidplatform.net" &&
+                if (uri.scheme == "https" && uri.host != "appassets.androidplatform.net" &&
                     uri.host != "cdn.jsdelivr.net") {
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
                     return true
@@ -56,7 +63,7 @@ class MainActivity : Activity() {
             }
         }
         if (savedInstanceState == null) {
-            webView.loadUrl("file:///android_asset/index.html")
+            webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
         } else {
             webView.restoreState(savedInstanceState)
         }
