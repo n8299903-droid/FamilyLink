@@ -21,8 +21,8 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(16, 11, 29)
-        window.navigationBarColor = android.graphics.Color.rgb(13, 9, 21)
+        window.statusBarColor = android.graphics.Color.rgb(246, 243, 251)
+        window.navigationBarColor = android.graphics.Color.rgb(246, 243, 251)
 
         assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
@@ -35,6 +35,8 @@ class MainActivity : Activity() {
         root.addView(webView, FrameLayout.LayoutParams(-1, -1))
         root.addView(progress, FrameLayout.LayoutParams(-1, 5))
         setContentView(root)
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
